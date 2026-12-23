@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <base target="_top">
+  <title>Laporan Keuangan Bulanan</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --masuk: #15803d;
+      --keluar: #b91c1c;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 12px 14px 24px;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.18);
+    }
+
+    .badge-sheet {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .btn-ghost-light:active { transform: scale(0.98); }
+
+    /* Ringkasan */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .stat-value {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .val-masuk { color: var(--masuk); }
+    .val-keluar { color: var(--keluar); }
+    .val-saldo { color: var(--primary-dark); }
+
+    /* Card */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-link-small {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 4px;
+    }
+
+    .form-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    .form-control, .form-select {
+      font-size: 16px; /* Cegah auto-zoom di iOS Safari */
+      border-radius: 12px;
+      border-color: #cbd5e1;
+      padding: 10px 12px;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    /* Segmented Tipe Transaksi */
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .seg-btn {
+      border: 0;
+      border-radius: 9px;
+      padding: 9px 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: transparent;
+      color: var(--muted);
+      transition: 0.15s ease;
+    }
+
+    .seg-btn.active-masuk {
+      background: #dcfce7;
+      color: var(--masuk);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    .seg-btn.active-keluar {
+      background: #fee2e2;
+      color: var(--keluar);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    /* Quick nominal chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .chip:active { background: #e2e8f0; }
+
+    /* Riwayat Mobile List */
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .tx-item:last-child { border-bottom: 0; padding-bottom: 0; }
+
+    .tx-main { flex: 1; min-width: 0; }
+
+    .tx-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .tx-meta {
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tx-amount {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .tx-nominal {
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .badge-metode {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    /* Tombol hapus per transaksi */
+    .btn-hapus {
+      flex: none;
+      width: 34px;
+      height: 34px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: var(--keluar);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-hapus:active { background: #fee2e2; transform: scale(0.96); }
+    .btn-hapus:disabled { opacity: 0.5; }
+
+    /* Tombol ekspor */
+    .export-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-export {
+      border: 1px solid var(--primary);
+      background: #f0fdfa;
+      color: var(--primary-dark);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .btn-export:active { background: #ccfbf1; }
+    .btn-export:disabled { opacity: 0.6; }
+
+    /* Sticky Bottom Submit Bar di HP */
+    .sticky-footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+
+    .sticky-footer-inner {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .btn-submit {
+      width: 100%;
+      border: 0;
+      border-radius: 13px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.25);
+    }
+
+    .btn-submit:active { transform: scale(0.99); }
+    .btn-submit:disabled { opacity: 0.65; }
+
+    @media (min-width: 640px) {
+      body { padding-bottom: 28px; }
+      .sticky-footer {
+        position: static;
+        background: transparent;
+        backdrop-filter: none;
+        border-top: 0;
+        padding: 14px 0 0;
+      }
+      .stat-value { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <div>
+          <div class="fw-bold fs-6">📒 Kas Bulanan</div>
+          <div class="badge-sheet mt-1">
+            <span>Sheet:</span>
+            <span id="txtSheet">Memuat...</span>
+          </div>
+        </div>
+        <div class="d-flex gap-1">
+          <button type="button" class="btn-ghost-light" onclick="muatRingkasan()" title="Refresh">↻</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Ringkasan -->
+    <section class="summary-grid" aria-label="Ringkasan Bulanan">
+      <div class="stat-card">
+        <div class="stat-label">Masuk</div>
+        <div class="stat-value val-masuk" id="txtMasuk">Rp 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Keluar</div>
+        <div class="stat-value val-keluar" id="txtKeluar">Rp 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Saldo</div>
+        <div class="stat-value val-saldo" id="txtSaldo">Rp 0</div>
+      </div>
+    </section>
+
+    <!-- Form Input -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>Input Transaksi</span>
+      </div>
+
+      <form id="formKeuangan" onsubmit="simpanData(event)">
+        <div class="mb-3">
+          <div class="seg-group" role="group" aria-label="Jenis Transaksi">
+            <button type="button" class="seg-btn active-masuk" id="btnMasuk" onclick="setTipe('masuk')">
+              + Pemasukan
+            </button>
+            <button type="button" class="seg-btn" id="btnKeluar" onclick="setTipe('keluar')">
+              - Pengeluaran
+            </button>
+          </div>
+          <input type="hidden" id="tipeTransaksi" value="masuk">
+        </div>
+
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label" for="tanggal">Tanggal</label>
+            <input type="date" class="form-control" id="tanggal" onchange="muatRingkasan()" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="metode">Metode</label>
+            <select class="form-select" id="metode">
+              <option value="TF">TF (Transfer)</option>
+              <option value="Cash">Cash (Tunai)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label" for="jenisUsaha">Jenis Usaha</label>
+          <select class="form-select" id="jenisUsaha" required>
+            <option value="Rukaji Teknologi">Rukaji Teknologi</option>
+            <option value="Rukaji Akademi">Rukaji Akademi</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label" for="keterangan">Keterangan</label>
+          <input type="text" class="form-control" id="keterangan" placeholder="Contoh: Service laptop, ojek, kursus" required>
+        </div>
+
+        <div class="mb-1">
+          <label class="form-label" for="nominal">Nominal (Rp)</label>
+          <input type="number" inputmode="numeric" class="form-control" id="nominal" placeholder="0" min="1" required>
+          <div class="chips">
+            <button type="button" class="chip" onclick="tambahNominal(25000)">+25rb</button>
+            <button type="button" class="chip" onclick="tambahNominal(50000)">+50rb</button>
+            <button type="button" class="chip" onclick="tambahNominal(100000)">+100rb</button>
+            <button type="button" class="chip" onclick="tambahNominal(500000)">+500rb</button>
+            <button type="button" class="chip" onclick="resetNominal()">Reset</button>
+          </div>
+        </div>
+
+        <div id="alertBox" class="alert py-2 px-3 mt-3 mb-0 d-none small" role="alert"></div>
+
+        <div class="sticky-footer">
+          <div class="sticky-footer-inner">
+            <button type="submit" class="btn-submit" id="btnSimpan">
+              Simpan Transaksi
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Riwayat -->
+    <section class="panel">
+      <div class="panel-title">
+        <span id="judulRiwayat">5 Transaksi Terakhir</span>
+        <button type="button" class="btn-link-small" id="btnToggleRiwayat" onclick="toggleRiwayat()">Lihat semua</button>
+      </div>
+      <div id="listRiwayat">
+        <div class="text-center text-muted small py-3">Memuat data...</div>
+      </div>
+    </section>
+
+    <!-- Export Excel -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>Export Excel</span>
+      </div>
+      <div class="export-grid">
+        <button type="button" class="btn-export" id="btnExportHarian" style="grid-column: 1 / -1" onclick="eksporPdfHarian()">
+          Hari ini (.pdf)
+        </button>
+        <button type="button" class="btn-export" id="btnExportBulan" onclick="eksporExcel(false)">
+          Bulan ini (.xlsx)
+        </button>
+        <button type="button" class="btn-export" id="btnExportSemua" onclick="eksporExcel(true)">
+          Semua bulan (.xlsx)
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let dataRiwayat = [];
+    let namaSheetAktif = '';
+    let tampilSemua = false;
+
+    document.getElementById('tanggal').valueAsDate = new Date();
+    muatRingkasan();
+
+    function setTipe(tipe) {
+      document.getElementById('tipeTransaksi').value = tipe;
+      const btnMasuk = document.getElementById('btnMasuk');
+      const btnKeluar = document.getElementById('btnKeluar');
+      btnMasuk.className = 'seg-btn' + (tipe === 'masuk' ? ' active-masuk' : '');
+      btnKeluar.className = 'seg-btn' + (tipe === 'keluar' ? ' active-keluar' : '');
+    }
+
+    function tambahNominal(val) {
+      const el = document.getElementById('nominal');
+      el.value = (Number(el.value) || 0) + val;
+    }
+
+    function resetNominal() {
+      document.getElementById('nominal').value = '';
+    }
+
+    function formatRupiah(angka) {
+      return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text == null ? '' : String(text);
+      return div.innerHTML;
+    }
+
+    function tampilkanPesan(teks, tipe) {
+      const alertBox = document.getElementById('alertBox');
+      alertBox.className = 'alert alert-' + (tipe || 'success') + ' py-2 px-3 mt-3 mb-0 small';
+      alertBox.textContent = teks;
+      clearTimeout(tampilkanPesan._t);
+      tampilkanPesan._t = setTimeout(() => alertBox.classList.add('d-none'), 4500);
+    }
+
+    function pesanError(err) {
+      return (err && err.message ? err.message : String(err)).replace(/^Error:\s*/, '');
+    }
+
+    function muatRingkasan() {
+      const tglRef = document.getElementById('tanggal').value;
+      google.script.run.withSuccessHandler(res => {
+        namaSheetAktif = res.namaSheet || '';
+        document.getElementById('txtSheet').textContent = res.namaSheet || '-';
+        document.getElementById('txtMasuk').textContent = formatRupiah(res.totalMasuk);
+        document.getElementById('txtKeluar').textContent = formatRupiah(res.totalKeluar);
+        document.getElementById('txtSaldo').textContent = formatRupiah(res.saldoAkhir);
+
+        dataRiwayat = res.riwayat || [];
+        renderRiwayat();
+      }).getRingkasan(tglRef);
+    }
+
+    function toggleRiwayat() {
+      tampilSemua = !tampilSemua;
+      renderRiwayat();
+    }
+
+    function renderRiwayat() {
+      const container = document.getElementById('listRiwayat');
+      const judul = document.getElementById('judulRiwayat');
+      const btnToggle = document.getElementById('btnToggleRiwayat');
+
+      judul.textContent = tampilSemua
+        ? 'Semua Transaksi (' + dataRiwayat.length + ')'
+        : '5 Transaksi Terakhir';
+      btnToggle.textContent = tampilSemua ? 'Lihat 5 saja' : 'Lihat semua';
+      btnToggle.classList.toggle('d-none', dataRiwayat.length <= 5);
+
+      if (dataRiwayat.length === 0) {
+        container.innerHTML = '<div class="text-center text-muted small py-3">Belum ada data di bulan ini.</div>';
+        return;
+      }
+
+      const daftar = tampilSemua ? dataRiwayat : dataRiwayat.slice(0, 5);
+
+      container.innerHTML = daftar.map(item => {
+        const isMasuk = Number(item.masuk) > 0;
+        const nominal = isMasuk ? `+${formatRupiah(item.masuk)}` : `-${formatRupiah(item.keluar)}`;
+        const warna = isMasuk ? 'val-masuk' : 'val-keluar';
+        return `
+          <div class="tx-item">
+            <div class="tx-main">
+              <div class="tx-title">#${escapeHtml(item.no)} · ${escapeHtml(item.ket)}</div>
+              <div class="tx-meta">${escapeHtml(item.tanggal)} · ${escapeHtml(item.usaha)}</div>
+            </div>
+            <div class="tx-amount">
+              <span class="tx-nominal ${warna}">${nominal}</span>
+              <span class="badge-metode">${escapeHtml(item.metode || '-')}</span>
+            </div>
+            <button type="button" class="btn-hapus" onclick="hapusItem(${Number(item.row)}, this)" aria-label="Hapus transaksi" title="Hapus">🗑</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function hapusItem(row, btn) {
+      const item = dataRiwayat.find(x => Number(x.row) === Number(row));
+      if (!item) return;
+
+      const nominal = Number(item.masuk) > 0
+        ? '+' + formatRupiah(item.masuk)
+        : '-' + formatRupiah(item.keluar);
+
+      if (!confirm('Hapus transaksi ini?\n\n' + item.ket + '\n' + item.tanggal + ' · ' + nominal)) return;
+
+      btn.disabled = true;
+
+      google.script.run
+        .withSuccessHandler(res => {
+          tampilkanPesan(res.pesan, 'success');
+          muatRingkasan();
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          tampilkanPesan(pesanError(err), 'danger');
+          muatRingkasan();
+        })
+        .hapusTransaksi({ namaSheet: namaSheetAktif, row: item.row, ket: item.ket });
+    }
+
+    function simpanData(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSimpan');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const tipe = document.getElementById('tipeTransaksi').value;
+      const nominal = Number(document.getElementById('nominal').value);
+
+      const payload = {
+        tanggal: document.getElementById('tanggal').value,
+        jenisUsaha: document.getElementById('jenisUsaha').value,
+        keterangan: document.getElementById('keterangan').value.trim(),
+        pemasukan: tipe === 'masuk' ? nominal : 0,
+        pengeluaran: tipe === 'keluar' ? nominal : 0,
+        metode: document.getElementById('metode').value
+      };
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.textContent = 'Simpan Transaksi';
+          document.getElementById('keterangan').value = '';
+          document.getElementById('nominal').value = '';
+          tampilkanPesan(res.pesan, 'success');
+          muatRingkasan();
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.textContent = 'Simpan Transaksi';
+          tampilkanPesan(pesanError(err), 'danger');
+        })
+        .tambahTransaksi(payload);
+    }
+
+    function eksporExcel(semua) {
+      const btn = document.getElementById(semua ? 'btnExportSemua' : 'btnExportBulan');
+      const labelAsli = btn.textContent;
+      const tombol = [document.getElementById('btnExportBulan'), document.getElementById('btnExportSemua')];
+      tombol.forEach(b => b.disabled = true);
+      btn.textContent = 'Menyiapkan...';
+
+      const tglRef = document.getElementById('tanggal').value;
+
+      google.script.run
+        .withSuccessHandler(res => {
+          tombol.forEach(b => b.disabled = false);
+          btn.textContent = labelAsli;
+          unduhBase64(res.base64, res.filename);
+          tampilkanPesan('File "' + res.filename + '" siap diunduh.', 'success');
+        })
+        .withFailureHandler(err => {
+          tombol.forEach(b => b.disabled = false);
+          btn.textContent = labelAsli;
+          tampilkanPesan(pesanError(err), 'danger');
+        })
+        .eksporExcel(tglRef, semua);
+    }
+
+    function eksporPdfHarian() {
+      const btn = document.getElementById('btnExportHarian');
+      const labelAsli = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Menyiapkan...';
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.textContent = labelAsli;
+          if (res.kosong) {
+            alert('Laporan hari ini kosong');
+            return;
+          }
+          unduhBase64(res.base64, res.filename, 'application/pdf');
+          tampilkanPesan('File "' + res.filename + '" siap diunduh.', 'success');
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.textContent = labelAsli;
+          tampilkanPesan(pesanError(err), 'danger');
+        })
+        .eksporPdfHarian(document.getElementById('tanggal').value);
+    }
+
+    function unduhBase64(base64, namaFile, mime) {
+      const biner = atob(base64);
+      const bytes = new Uint8Array(biner.length);
+      for (let i = 0; i < biner.length; i++) bytes[i] = biner.charCodeAt(i);
+
+      const blob = new Blob([bytes], {
+        type: mime || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = namaFile;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    function imporDataFoto() {
+      if (!confirm('Masukkan 18 baris data dari foto ke Google Sheets sesuai bulannya?')) return;
+      const btn = document.getElementById('btnImpor');
+      btn.disabled = true;
+      btn.textContent = 'Mengimpor...';
+
+      google.script.run.withSuccessHandler(pesan => {
+        alert(pesan);
+        btn.disabled = false;
+        btn.textContent = 'Impor Foto';
+        muatRingkasan();
+      }).imporDataAwalDariFoto();
+    }
+  </script>
+</body>
+</html>
